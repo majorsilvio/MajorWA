@@ -1,10 +1,10 @@
 import React, { useMemo } from "react";
 import { useController } from "react-hook-form";
 import { Text, TouchableOpacity, View } from "react-native";
-import accessObjectByString from "../../../utils/accessObjectByString";
+import accessObjectByString from "@utils/accessObjectByString";
 import styles from "./styles";
-import { ErrorMessage, Label } from "../FieldUtilitaries";
-import useTheme from "../../../hooks/useTheme";
+import { ErrorMessage, Label } from "@components/FormFields/FieldUtilitaries";
+import useTheme from "@hooks/useTheme";
 
 import { CheckboxFieldProps, CheckboxOption } from "./types";
 

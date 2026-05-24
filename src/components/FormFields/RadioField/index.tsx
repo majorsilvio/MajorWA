@@ -1,9 +1,9 @@
 import React, { useMemo } from "react";
 import { useController } from "react-hook-form";
 import { Text, TouchableOpacity, View } from "react-native";
-import accessObjectByString from "../../../utils/accessObjectByString";
+import accessObjectByString from "@utils/accessObjectByString";
 import styles from "./styles";
-import { ErrorMessage, Label } from "../FieldUtilitaries";
+import { ErrorMessage, Label } from "@components/FormFields/FieldUtilitaries";
 
 import { RadioFieldProps } from "./types";
 
@@ -42,7 +42,7 @@ function RadioField({
 
   const fieldValue = value !== undefined ? value : field.value;
 
-  function handleChange(item) {
+  function handleChange(item: any) {
     let newValue = null;
 
     if (optionValueKey) {
@@ -59,7 +59,7 @@ function RadioField({
     if (customOnChange instanceof Function) customOnChange(newValue);
   }
 
-  function verifySelectedOptions(item) {
+  function verifySelectedOptions(item: any) {
     if (optionValueKey) {
       return accessObjectByString(item, optionValueKey) === fieldValue;
     }

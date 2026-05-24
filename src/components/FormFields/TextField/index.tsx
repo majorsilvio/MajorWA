@@ -1,13 +1,24 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState, useRef } from 'react';
 import { useController } from 'react-hook-form';
-import { TextInput, View } from 'react-native-windows';
-import { formatWithMask } from '../../../utils/mask';
+import { TextInput, View, TouchableOpacity, Text } from 'react-native';
+import { formatWithMask } from '@utils/mask';
+import VisibilityIcon from '@assets/visibility.svg';
+import VisibilityOffIcon from '@assets/visibility_off.svg';
 import styles from './styles';
-import { ErrorMessage, Label } from '../FieldUtilitaries';
-import useTheme from '../../../hooks/useTheme';
-
+import { ErrorMessage, Label } from '@components/FormFields/FieldUtilitaries';
+import useTheme from '@hooks/useTheme';
 import { TextFieldProps } from './types';
-import { useDebounceCallback } from '@/hooks';
+
+const defaultController: any = {
+  field: {
+    name: '',
+    value: '',
+    onChange: () => { },
+    onBlur: () => { },
+    ref: () => { },
+  },
+  formState: { errors: {} },
+};
 
 function TextField({
   name,
@@ -41,29 +52,30 @@ function TextField({
     password ? 'visibility' : 'visibility-off',
   );
 
-  const defaultController = {
-    field: {
-      name: '',
-      value: '',
-      onChange: () => {},
-      onBlur: () => {},
-      ref: () => {},
-    },
-    formState: { errors: {} as Record<string, any> },
-  };
-
   const {
     field,
     formState: { errors },
-  } = (
-    name && control ? useController({ name, control }) : defaultController
-  ) as any;
+  } = name && control ? useController({ name, control }) : defaultController;
   const error = errorMessage || errors?.[field?.name]?.message;
 
-  const toggleFocus = useDebounceCallback(() => {
-    console.log('toggleFocus');
-    setFocused(focused => !focused);
-  }, 200);
+  const onFocusRef = useRef(onFocus);
+  const onBlurRef = useRef(onBlur);
+  onFocusRef.current = onFocus;
+  onBlurRef.current = onBlur;
+
+  const handleFocus = useCallback((event: any) => {
+    setFocused(true);
+    if (onFocusRef.current instanceof Function) {
+      onFocusRef.current(event);
+    }
+  }, []);
+
+  const handleBlur = useCallback((event: any) => {
+    setFocused(false);
+    if (onBlurRef.current instanceof Function) {
+      onBlurRef.current(event);
+    }
+  }, []);
 
   const toggleVisibility = useCallback(() => {
     setVisibility(visibility =>
@@ -93,9 +105,9 @@ function TextField({
       <Label error={error} disabled={disabled} required={required}>
         {label}
       </Label>
-      <View style={{ justifyContent: 'center', height: 64 }}>
+      <View style={{ justifyContent: 'center', position: 'relative' }}>
         <TextInput
-          multiline
+          multiline={textArea}
           {...inputProps}
           numberOfLines={textArea ? 10 : undefined}
           style={[
@@ -108,14 +120,14 @@ function TextField({
             disabled && textFieldStyles.disabled,
             error && textFieldStyles.error,
           ]}
-          value={value || field.value}
+          value={value !== undefined ? (value === null ? "" : String(value)) : field.value}
           placeholder={placeholder}
           placeholderTextColor={theme.colors.secondary[400]}
           selectionColor={selectionColor || theme.colors.primary[0]}
-          // editable={!disabled}
+          editable={!disabled}
           secureTextEntry={visibility === 'visibility'}
           onEndEditing={onEndEditing}
-          onChangeText={value => {
+          onChangeText={(value: any) => {
             let newValue = value;
 
             if (mask) {
@@ -139,21 +151,57 @@ function TextField({
               }
             }
           }}
-          onBlur={event => {
-            toggleFocus();
-
-            if (onBlur instanceof Function) {
-              onBlur(event);
-            }
-          }}
-          onFocus={event => {
-            toggleFocus();
-
-            if (onFocus instanceof Function) {
-              onFocus(event);
-            }
-          }}
+          onBlur={handleBlur}
+          onFocus={handleFocus}
         />
+
+        {/* Left Icon Render */}
+        {leftIcon && (
+          <TouchableOpacity
+            style={textFieldStyles.leftIcon}
+            onPress={leftIcon.onPress}
+            activeOpacity={leftIcon.onPress ? 0.7 : 1}
+          >
+            {leftIcon.icon ? (
+              <leftIcon.icon name={leftIcon.name} size={24} color={leftIcon.color ?? theme.colors.primary[200]} />
+            ) : (
+              <Text style={{ fontSize: 16, color: leftIcon.color ?? theme.colors.primary[200] }}>
+                {leftIcon.name}
+              </Text>
+            )}
+          </TouchableOpacity>
+        )}
+
+        {/* Right Icon / Password Eye Render */}
+        {(rightIcon || password) && (
+          <TouchableOpacity
+            style={textFieldStyles.rightIcon}
+            onPress={password ? toggleVisibility : rightIcon?.onPress}
+            activeOpacity={(password || rightIcon?.onPress) ? 0.7 : 1}
+          >
+            {password ? (
+              visibility === 'visibility' ? (
+                <VisibilityIcon
+                  width={24}
+                  height={24}
+                  fill={theme.colors.primary[200] || '#6254e3'}
+                />
+              ) : (
+                <VisibilityOffIcon
+                  width={24}
+                  height={24}
+                  fill={theme.colors.primary[200] || '#6254e3'}
+                />
+              )
+            ) : rightIcon?.icon ? (
+              <rightIcon.icon name={rightIcon.name} size={24} color={rightIcon.color ?? theme.colors.primary[200]} />
+            ) : (
+              <Text style={{ fontSize: 16, color: rightIcon?.color ?? theme.colors.primary[200] }}>
+                {rightIcon?.name}
+              </Text>
+            )}
+          </TouchableOpacity>
+        )}
       </View>
       <ErrorMessage>{showErrorMessage ? error : null}</ErrorMessage>
     </View>

@@ -1,6 +1,6 @@
 import { useContext } from "react";
-import themeHandler from "../global/theme/themeHandler";
-import { ThemeContext } from "../contexts/ThemeContext";
+import themeHandler from "@global/theme/themeHandler";
+import { ThemeContext } from "@contexts/ThemeContext";
 
 export type ColorScale = {
   0?: string;

@@ -9,10 +9,22 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import styles from "./styles";
-import { ErrorMessage, Label } from "../FieldUtilitaries";
-import useTheme from "../../../hooks/useTheme";
+import { ErrorMessage, Label } from "@components/FormFields/FieldUtilitaries";
+import useTheme from "@hooks/useTheme";
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+
+interface ISwitchFieldProps {
+  name: string;
+  value?: boolean;
+  label?: string;
+  control: any;
+  required?: boolean;
+  disabled?: boolean;
+  containerProps?: any;
+  onChange?: (val: boolean) => void;
+  customOnChange?: (val: boolean) => void;
+}
 
 function SwithcField({
   name,
@@ -24,7 +36,7 @@ function SwithcField({
   containerProps,
   onChange,
   customOnChange,
-}) {
+}: ISwitchFieldProps) {
   const theme = useTheme();
   const switchFieldStyles = styles();
 
@@ -32,7 +44,7 @@ function SwithcField({
     field,
     formState: { errors },
   } = useController({ name, control });
-  const error = errors[field.name]?.message;
+  const error = errors[field.name]?.message as string | undefined;
 
   const fieldValue = value !== undefined ? value : field.value;
 

@@ -114,6 +114,12 @@
         }
       },
       "majorwa": {
+        "type": "Project",
+        "dependencies": {
+          "RNSVG": "[1.0.0, )"
+        }
+      },
+      "rnsvg": {
         "type": "Project"
       }
     },
